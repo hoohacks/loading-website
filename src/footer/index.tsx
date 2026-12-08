@@ -63,8 +63,8 @@ function Footer(): React.JSX.Element {
             </a>
             <p className="t-body mt-5 max-w-[38ch] text-sm text-haze">
               Virginia&rsquo;s largest hackathon, run by students at the
-              University of Virginia. The 2027 dates and theme have not been
-              announced yet.
+              University of Virginia. HooHacks 2027 is March 20 to 21, 2027.
+              The theme has not been announced yet.
             </p>
           </div>
 

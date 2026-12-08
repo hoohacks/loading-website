@@ -1,0 +1,399 @@
+/*
+ * The poster hero. One screen tall, run up behind the transparent nav bar so
+ * the LED wall reads through it. Colours here are the poster's own: violet
+ * print, lavender paper underneath, ink type, fuchsia and indigo glitch.
+ */
+.ph-hero {
+  --ph-paper: #e9e2ff;
+  --ph-ink: #12082a;
+  --ph-volt: #5b1cff;
+  --ph-wall: #100822;
+  --ph-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+
+  position: relative;
+  height: 100vh;
+  height: 100svh;
+  /* the nav row plus its 1px border */
+  margin-top: calc((var(--nav-h) + 1px) * -1);
+  overflow: hidden;
+  background: #04020a;
+}
+.ph-hero.can-grab {
+  cursor: grab;
+}
+.ph-hero.is-grabbing {
+  cursor: grabbing;
+}
+
+.ph-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.ph-wall {
+  z-index: 0;
+}
+.ph-shadow {
+  z-index: 1;
+}
+.ph-cloth {
+  z-index: 3;
+}
+.ph-fx {
+  z-index: 4;
+}
+
+/* Covers the poster while it is up, so touch on the paper pulls it instead of scrolling the page. */
+.ph-zone {
+  position: absolute;
+  z-index: 5;
+  touch-action: none;
+}
+
+/* ---- the page under the poster ------------------------------------- */
+.ph-under {
+  position: absolute;
+  z-index: 2;
+  display: grid;
+  align-content: space-between;
+  gap: 14px;
+  padding: clamp(16px, 3vw, 40px);
+  overflow: hidden auto;
+  container-type: size;
+  background-color: var(--ph-paper);
+  color: var(--ph-ink);
+}
+.ph-year {
+  margin: -0.12em 0 -0.16em;
+  font-family: 'Anybody', sans-serif;
+  font-size: min(36cqw, 44cqh);
+  font-variation-settings:
+    'wdth' 60,
+    'wght' 900;
+  line-height: 1.02;
+  letter-spacing: -0.01em;
+  text-align: center;
+}
+.ph-under h1 {
+  max-width: 20ch;
+  font-family: 'Anybody', sans-serif;
+  font-size: clamp(20px, min(5.4cqw, 5cqh), 42px);
+  font-variation-settings:
+    'wdth' 85,
+    'wght' 750;
+  line-height: 1.02;
+  text-wrap: balance;
+}
+.ph-split {
+  display: grid;
+  align-items: end;
+  gap: 18px;
+}
+@container (min-width: 540px) {
+  .ph-split {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 40px;
+  }
+}
+.ph-rows {
+  display: grid;
+  margin-top: 18px;
+}
+.ph-rows > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  padding: 8px 0;
+  border-top: 2px solid var(--ph-ink);
+}
+.ph-rows > div:last-child {
+  border-bottom: 2px solid var(--ph-ink);
+}
+.ph-rows > div > span:first-child {
+  font-weight: 600;
+}
+.ph-big {
+  font-family: 'Anybody', sans-serif;
+  font-size: clamp(17px, 2.3cqw, 28px);
+  font-variation-settings:
+    'wdth' 110,
+    'wght' 800;
+  white-space: nowrap;
+}
+
+/* A brief channel split now and then on the year and on the theme that is still unknown. */
+.ph-gl {
+  position: relative;
+}
+.ph-gl::before,
+.ph-gl::after {
+  content: attr(data-t);
+  position: absolute;
+  inset: 0;
+  mix-blend-mode: multiply;
+  clip-path: inset(0 0 100% 0);
+  pointer-events: none;
+}
+.ph-gl::before {
+  color: #e879f9;
+  animation: ph-ta 3.1s steps(1) infinite;
+}
+.ph-gl::after {
+  color: #4f46e5;
+  animation: ph-tb 3.1s steps(1) infinite 0.4s;
+}
+.ph-year.ph-gl::before,
+.ph-year.ph-gl::after {
+  animation-duration: 4.7s;
+}
+.ph-year.ph-gl::after {
+  animation-delay: 1.1s;
+}
+@keyframes ph-ta {
+  0%,
+  88% {
+    clip-path: inset(0 0 100% 0);
+    transform: none;
+  }
+  90% {
+    clip-path: inset(20% 0 50% 0);
+    transform: translateX(-5px);
+  }
+  93% {
+    clip-path: inset(60% 0 10% 0);
+    transform: translateX(4px);
+  }
+  96% {
+    clip-path: inset(5% 0 75% 0);
+    transform: translateX(-2px);
+  }
+}
+@keyframes ph-tb {
+  0%,
+  89% {
+    clip-path: inset(0 0 100% 0);
+    transform: none;
+  }
+  91% {
+    clip-path: inset(40% 0 30% 0);
+    transform: translateX(5px);
+  }
+  95% {
+    clip-path: inset(10% 0 70% 0);
+    transform: translateX(-4px);
+  }
+}
+
+/* ---- sign-up ---------------------------------------------------------- */
+.ph-form label {
+  display: block;
+  margin-bottom: 6px;
+  font-weight: 600;
+}
+.ph-field {
+  display: flex;
+  border: 2px solid var(--ph-ink);
+  background: #fff;
+}
+.ph-field:focus-within {
+  outline: 2px solid var(--ph-volt);
+  outline-offset: 3px;
+}
+.ph-field input {
+  flex: 1;
+  min-width: 0;
+  padding: 12px 14px;
+  border: 0;
+  background: transparent;
+  color: var(--ph-ink);
+  font: inherit;
+  font-size: 17px;
+  outline: none;
+}
+.ph-field input::placeholder {
+  color: #6b5f8f;
+}
+.ph-field button {
+  flex: none;
+  padding: 0 18px;
+  border: 0;
+  background: var(--ph-ink);
+  color: var(--ph-paper);
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    transform 160ms var(--ph-ease-out),
+    background-color 200ms ease;
+}
+.ph-field button:active {
+  transform: scale(0.97);
+}
+.ph-field button:disabled {
+  cursor: default;
+}
+@media (hover: hover) and (pointer: fine) {
+  .ph-field button:not(:disabled):hover {
+    background: var(--ph-volt);
+  }
+}
+@media (max-width: 480px) {
+  .ph-field input {
+    padding: 12px 10px;
+  }
+  .ph-field button {
+    padding: 0 12px;
+  }
+}
+.ph-msg {
+  min-height: 1.5em;
+  margin-top: 6px;
+  font-size: 14.5px;
+}
+.ph-msg.is-error {
+  color: #a3128f;
+}
+
+/* ---- prompts ---------------------------------------------------------- */
+.ph-foot {
+  position: absolute;
+  z-index: 6;
+  inset: auto 0 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 64px;
+  padding: 0 max(4vw, 16px);
+  pointer-events: none;
+}
+@media (min-width: 600px) {
+  .ph-foot {
+    height: 76px;
+  }
+}
+.ph-hint {
+  padding: 4px 10px;
+  background: var(--ph-wall);
+  color: #efe9ff;
+  font-size: 14.5px;
+  white-space: nowrap;
+  transition: opacity 400ms ease;
+}
+.ph-hint.is-gone {
+  opacity: 0;
+}
+.ph-mute {
+  position: absolute;
+  right: max(4vw, 16px);
+  min-height: 40px;
+  padding: 8px 14px;
+  border: 1px solid #3a2a63;
+  border-radius: 2px;
+  background: var(--ph-wall);
+  color: #efe9ff;
+  font-size: 14px;
+  font-weight: 600;
+  pointer-events: auto;
+  cursor: pointer;
+  transition:
+    transform 160ms var(--ph-ease-out),
+    border-color 200ms ease;
+}
+.ph-mute:active {
+  transform: scale(0.97);
+}
+@media (hover: hover) and (pointer: fine) {
+  .ph-mute:hover {
+    border-color: #b4a7d6;
+  }
+}
+@media (max-width: 520px) {
+  /* the hint takes the middle; the mute button moves to the left edge so they never meet */
+  .ph-foot {
+    justify-content: flex-end;
+  }
+  .ph-mute {
+    right: auto;
+    left: 16px;
+  }
+  .ph-hint {
+    font-size: 13.5px;
+  }
+}
+
+.ph-bubble {
+  position: absolute;
+  z-index: 6;
+  padding: 10px 16px 11px;
+  border: 2.5px solid var(--ph-ink);
+  border-radius: 18px;
+  background: var(--ph-paper);
+  box-shadow: 3px 3px 0 var(--ph-ink);
+  color: var(--ph-ink);
+  font-family: 'Anybody', sans-serif;
+  font-size: 19px;
+  font-variation-settings:
+    'wdth' 100,
+    'wght' 850;
+  line-height: 1;
+  pointer-events: none;
+  rotate: -5deg;
+  transform-origin: 100% 0;
+  animation: ph-bob 2.6s cubic-bezier(0.77, 0, 0.175, 1) infinite;
+  transition:
+    opacity 220ms ease-out,
+    scale 220ms var(--ph-ease-out);
+}
+.ph-bubble::before,
+.ph-bubble::after {
+  content: '';
+  position: absolute;
+  clip-path: polygon(0 100%, 100% 0, 55% 100%);
+}
+.ph-bubble::before {
+  top: -19px;
+  right: 10px;
+  width: 26px;
+  height: 20px;
+  background: var(--ph-ink);
+}
+.ph-bubble::after {
+  top: -13px;
+  right: 14.5px;
+  width: 18px;
+  height: 15px;
+  background: var(--ph-paper);
+}
+.ph-bubble.is-gone {
+  opacity: 0;
+  scale: 0.9;
+  animation: none;
+}
+@keyframes ph-bob {
+  50% {
+    translate: 0 -4px;
+  }
+}
+@media (max-width: 600px) {
+  .ph-bubble {
+    padding: 8px 13px 9px;
+    font-size: 16px;
+  }
+}
+
+/* Without the poster (reduced motion, no WebGL, or once it has been torn away) the prompts go. */
+.ph-hero:not(.is-live) .ph-hint,
+.ph-hero:not(.is-live) .ph-bubble,
+.ph-hero:not(.is-live) .ph-mute {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ph-gl::before,
+  .ph-gl::after,
+  .ph-bubble {
+    animation: none;
+  }
+}

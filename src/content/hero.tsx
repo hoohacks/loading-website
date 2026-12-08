@@ -1,196 +1,194 @@
-import { motion, useAnimationControls, useReducedMotion } from 'framer-motion';
-import { useCallback } from 'react';
-import { HeroGlitch } from './hero-glitch';
-import { EASE } from './motion';
-import { PendingField } from './pending-field';
-import { Eyebrow } from './primitives';
-import { HeroWordmark } from './wordmark';
+import { useEffect, useRef, useState } from 'react';
+import { JOIN_EVENT } from '../header/nav-links';
+import { MAILCHIMP_ACTION, MAILCHIMP_AUDIENCE, MAILCHIMP_SINK } from './mailchimp';
+import { mountPoster, type PosterHandle } from './poster/stage';
+import './poster/poster.css';
 
-const CONFIRMED_ROWS = [
-  {
-    field: 'Where',
-    value: 'University of Virginia, Charlottesville VA',
-  },
-  {
-    field: 'Length',
-    value: '24 hours',
-  },
-  {
-    field: 'Cost',
-    value: '$0. Food, workshops, and swag are covered.',
-  },
-  {
-    field: 'Who',
-    value: 'Any student, any major. No coding experience needed.',
-  },
-];
+const SUBMIT_TIMEOUT_MS = 12000;
 
-const PENDING_ROWS = [
-  { field: 'Dates', phase: 0 },
-  { field: 'Theme', phase: 0.45 },
-];
+type SubmitState =
+  | { status: 'idle' }
+  | { status: 'sending' }
+  | { status: 'done'; email: string }
+  | { status: 'failed' };
 
-export function Hero(): React.JSX.Element {
-  const reduceMotion = useReducedMotion();
-  const counter = useAnimationControls();
+/*
+ * The form posts to Mailchimp for real, into a hidden iframe so the reader
+ * stays on the page. The iframe is cross-origin, so its load event says the
+ * post finished, not what Mailchimp made of it; the confirmation says the
+ * address was sent rather than claiming a subscription.
+ */
+function Signup({ emailRef }: { emailRef: React.RefObject<HTMLInputElement | null> }): React.JSX.Element {
+  const [state, setState] = useState<SubmitState>({ status: 'idle' });
+  const submitted = useRef<string | null>(null);
+  const sinkRef = useRef<HTMLIFrameElement>(null);
 
-  const step = (index: number) => ({
-    animate: { opacity: 1, y: 0 },
-    initial: { opacity: 0, y: reduceMotion ? 0 : 16 },
-    transition: {
-      duration: reduceMotion ? 0.3 : 0.6,
-      delay: 0.06 * index,
-      ease: EASE,
-    },
-  });
+  useEffect(() => {
+    if (state.status !== 'sending') return;
+    const timer = window.setTimeout(() => {
+      submitted.current = null;
+      setState({ status: 'failed' });
+    }, SUBMIT_TIMEOUT_MS);
+    return () => {
+      window.clearTimeout(timer);
+    };
+  }, [state.status]);
 
-  /*
-   * The card lands first, then its rows fill in top to bottom like a readout.
-   * The two pending rows are last, so the table is seen to fill in and then
-   * stop short, which is the whole point the counter is making.
-   */
-  const row = (index: number) => ({
-    animate: { opacity: 1, x: 0 },
-    initial: { opacity: 0, x: reduceMotion ? 0 : -6 },
-    transition: {
-      duration: 0.34,
-      delay: 0.34 + (reduceMotion ? 0.04 : 0.06) * index,
-      ease: EASE,
-    },
-  });
+  // load does not bubble, so React never delegates it to the iframe: listen directly
+  useEffect(() => {
+    const sink = sinkRef.current;
+    if (!sink) return;
+    const onLoad = (): void => {
+      const email = submitted.current;
+      if (email === null) return; // the first, empty load when it mounts
+      submitted.current = null;
+      setState({ status: 'done', email });
+    };
+    sink.addEventListener('load', onLoad);
+    return () => {
+      sink.removeEventListener('load', onLoad);
+    };
+  }, []);
 
-  // Each read-out pass dips the counter. The two fields run out of phase, so
-  // it breathes irregularly instead of ticking.
-  const pulseCounter = useCallback(() => {
-    if (reduceMotion) return;
-    void counter.start({
-      opacity: [1, 0.55, 1],
-      transition: { duration: 0.26, ease: EASE },
-    });
-  }, [counter, reduceMotion]);
+  // no preventDefault: the browser posts into the iframe, and native validation still runs
+  const onSubmit = (event: React.FormEvent<HTMLFormElement>): void => {
+    const email = String(new FormData(event.currentTarget).get('EMAIL') ?? '').trim();
+    if (email === '') return;
+    submitted.current = email;
+    setState({ status: 'sending' });
+  };
 
   return (
-    <section className="relative">
-      {/*
-        The field runs up past the top of the section by exactly the height of
-        the nav row, so at rest the bar has hero texture reading through it
-        instead of sitting on a flat edge. The bar itself is transparent until
-        something scrolls under it, at which point .chrome--lifted brings back
-        the dark material and the divider. The clip lives on this wrapper
-        rather than on the section, which would cut the overhang off. The
-        extra pixel is the bar's own hairline bottom border, which otherwise
-        leaves a sliver of flat ink along the top of the bar.
-      */}
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-x-0 bottom-0 top-[calc((var(--nav-h)+1px)*-1)] -z-10 overflow-hidden"
-      >
-        <HeroGlitch />
+    <form
+      action={MAILCHIMP_ACTION}
+      className="ph-form"
+      method="POST"
+      onSubmit={onSubmit}
+      target={MAILCHIMP_SINK}
+    >
+      <iframe aria-hidden className="hidden" name={MAILCHIMP_SINK} ref={sinkRef} title="" />
+      <input name="u" type="hidden" value={MAILCHIMP_AUDIENCE.u} />
+      <input name="id" type="hidden" value={MAILCHIMP_AUDIENCE.id} />
+      <label htmlFor="join">Hear the theme and registration news first</label>
+      <div className="ph-field">
+        <input
+          autoComplete="email"
+          disabled={state.status === 'done'}
+          id="join"
+          inputMode="email"
+          name="EMAIL"
+          placeholder="you@example.com"
+          ref={emailRef}
+          required
+          type="email"
+        />
+        <button disabled={state.status === 'sending' || state.status === 'done'} type="submit">
+          {state.status === 'sending' ? 'Sending' : state.status === 'done' ? 'Sent' : 'Join the list'}
+        </button>
       </div>
+      <p aria-live="polite" className={`ph-msg${state.status === 'failed' ? ' is-error' : ''}`}>
+        {state.status === 'done'
+          ? `Sent. We’ll email ${state.email} when the theme is announced and registration opens.`
+          : state.status === 'failed'
+            ? 'That did not go through. Try again, or email team@hoohacks.io.'
+            : ''}
+      </p>
+    </form>
+  );
+}
 
-      {/*
-        Centred, with the vertical air doing the work. Nothing here is bigger
-        than it needs to be: the confidence is supposed to come from the space
-        around the type rather than from the size of it.
-      */}
-      <div className="shell flex min-h-[82vh] flex-col justify-center pt-20 pb-16 md:pt-24 md:pb-20">
-        <div className="flex flex-col items-center text-center">
-          <motion.div {...step(0)}>
-            <Eyebrow>2027 &middot; University of Virginia</Eyebrow>
-          </motion.div>
+export function Hero(): React.JSX.Element {
+  const refs = {
+    hero: useRef<HTMLElement>(null),
+    wall: useRef<HTMLCanvasElement>(null),
+    shadow: useRef<HTMLCanvasElement>(null),
+    under: useRef<HTMLElement>(null),
+    year: useRef<HTMLParagraphElement>(null),
+    cloth: useRef<HTMLCanvasElement>(null),
+    fx: useRef<HTMLCanvasElement>(null),
+    zone: useRef<HTMLDivElement>(null),
+    bubble: useRef<HTMLParagraphElement>(null),
+    hint: useRef<HTMLParagraphElement>(null),
+    email: useRef<HTMLInputElement>(null),
+  };
+  const poster = useRef<PosterHandle | null>(null);
+  const [muted, setMuted] = useState(false);
 
-          <motion.div
-            className="mt-10 w-full max-w-[19rem] md:mt-12 md:max-w-[26rem]"
-            {...step(1)}
-          >
-            <HeroWordmark delay={0.06} />
-          </motion.div>
+  useEffect(() => {
+    const els = Object.fromEntries(Object.entries(refs).map(([k, r]) => [k, r.current]));
+    if (Object.values(els).some((el) => !el)) return;
+    const logo = new Image();
+    logo.src = '/big-logo.png';
+    const owl = new Image();
+    owl.src = '/glitch-owl.webp';
+    const handle = mountPoster(els as unknown as Parameters<typeof mountPoster>[0], { logo, owl });
+    poster.current = handle;
+    const onJoin = (): void => {
+      handle.drop();
+    };
+    window.addEventListener(JOIN_EVENT, onJoin);
+    return () => {
+      window.removeEventListener(JOIN_EVENT, onJoin);
+      handle.destroy();
+      poster.current = null;
+    };
+    // the refs are stable; the poster mounts once
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
-          <motion.h1
-            className="t-display mt-12 max-w-[19ch] text-[clamp(1.9rem,3.6vw,3.1rem)] text-chalk md:mt-16"
-            {...step(2)}
-          >
-            Virginia&rsquo;s largest hackathon returns in 2027
-          </motion.h1>
+  return (
+    <section aria-label="HooHacks 2027" className="ph-hero" ref={refs.hero}>
+      <canvas aria-hidden className="ph-layer ph-wall" ref={refs.wall} />
+      <canvas aria-hidden className="ph-layer ph-shadow" ref={refs.shadow} />
 
-          <motion.p className="t-lead mt-6 max-w-[58ch] text-haze" {...step(3)}>
-            24 hours of building at UVA, free for every student and open to
-            any major. The dates and the theme have not been announced yet.
-            Join the mailing list to be notified when they are announced.
-          </motion.p>
-
-          <motion.div
-            className="mt-10 flex flex-wrap justify-center gap-3"
-            {...step(4)}
-          >
-            <a className="btn btn-primary" href="#notify">
-              Get notified
-            </a>
-            <a className="btn btn-quiet" href="#about">
-              What is HooHacks?
-            </a>
-          </motion.div>
-        </div>
-      </div>
-
-      <div className="shell pb-24 md:pb-32">
-        <motion.div
-          className="rounded-[2px] border border-rule bg-slab"
-          {...step(5)}
-        >
-          <div className="flex items-center justify-between gap-4 border-b border-rule px-5 py-3.5 md:px-7">
-            <p className="t-label whitespace-nowrap text-haze">
-              Event details
-            </p>
-            <motion.p
-              animate={counter}
-              className="t-label whitespace-nowrap text-primary"
-            >
-              2 fields pending
-            </motion.p>
+      <section className="ph-under" id="join-the-list" ref={refs.under}>
+        <p aria-hidden className="ph-year ph-gl" data-t="2027" ref={refs.year}>
+          2027
+        </p>
+        <div className="ph-split">
+          <div>
+            <h1>Virginia&rsquo;s largest hackathon returns to UVA on March 20 to 21, 2027.</h1>
+            <div className="ph-rows">
+              <div>
+                <span>Dates</span>
+                <span className="ph-big">March 20 to 21</span>
+              </div>
+              <div>
+                <span>Theme</span>
+                <span className="ph-big ph-gl" data-t="Not announced">
+                  Not announced
+                </span>
+              </div>
+            </div>
           </div>
+          <Signup emailRef={refs.email} />
+        </div>
+      </section>
 
-          <dl className="px-5 md:px-7">
-            {CONFIRMED_ROWS.map((entry, index) => (
-              <motion.div
-                className="flex flex-col gap-1 border-b border-rule/60 py-4 md:flex-row md:items-baseline md:gap-8 md:py-[1.15rem]"
-                key={entry.field}
-                {...row(index)}
-              >
-                <dt className="t-label shrink-0 text-slate md:w-24">
-                  {entry.field}
-                </dt>
-                <dd className="t-body text-[0.9375rem] text-chalk md:text-base">
-                  {entry.value}
-                </dd>
-              </motion.div>
-            ))}
+      <canvas aria-hidden className="ph-layer ph-cloth" ref={refs.cloth} />
+      <canvas aria-hidden className="ph-layer ph-fx" ref={refs.fx} />
+      <div aria-hidden className="ph-zone" ref={refs.zone} />
+      <p aria-hidden className="ph-bubble" ref={refs.bubble}>
+        Peel me
+      </p>
 
-            {PENDING_ROWS.map((entry, index) => (
-              <motion.div
-                className={`flex flex-col gap-2.5 py-4 md:flex-row md:items-center md:gap-8 md:py-[1.15rem] ${
-                  index === PENDING_ROWS.length - 1
-                    ? ''
-                    : 'border-b border-rule/60'
-                }`}
-                key={entry.field}
-                {...row(CONFIRMED_ROWS.length + index)}
-              >
-                <dt className="t-label shrink-0 text-primary md:w-24">
-                  {entry.field}
-                </dt>
-                <dd className="flex flex-1 items-center gap-5 overflow-hidden">
-                  <PendingField onSweep={pulseCounter} phase={entry.phase} />
-                  <span className="t-label shrink-0 text-primary">
-                    Pending
-                  </span>
-                </dd>
-              </motion.div>
-            ))}
-          </dl>
-        </motion.div>
+      <div className="ph-foot">
+        <p className="ph-hint" ref={refs.hint}>
+          Grab any part of the poster and pull
+        </p>
+        <button
+          aria-pressed={muted}
+          className="ph-mute"
+          onClick={() => {
+            const next = !muted;
+            setMuted(next);
+            poster.current?.setMuted(next);
+          }}
+          type="button"
+        >
+          {muted ? 'Unmute' : 'Mute'}
+        </button>
       </div>
     </section>
   );
 }
-
