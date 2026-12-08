@@ -127,7 +127,7 @@
   font-variation-settings:
     'wdth' 110,
     'wght' 800;
-  white-space: nowrap;
+  text-wrap: balance;
 }
 
 /* A brief channel split now and then on the year and on the theme that is still unknown. */

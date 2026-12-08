@@ -188,21 +188,27 @@ export function mountPoster(
     if (reduce) wall.frame(4000, null);
   }
 
-  // the big 2027 under the poster starts too big, then shrinks until it fits the width and the height the copy leaves
+  // the big 2027 fills the width of the page under the poster, then gives back only as much height as the copy below needs
   function fitYear(): void {
     const y = els.year;
-    let px = under.clientHeight;
-    y.style.fontSize = `${px}px`;
-    while (
-      (under.scrollHeight > under.clientHeight + 1 ||
-        under.scrollWidth > under.clientWidth + 1 ||
-        y.scrollWidth > y.clientWidth + 1) &&
-      px > 40
-    ) {
-      px *= 0.97;
+    y.style.fontSize = '100px';
+    const range = document.createRange();
+    range.selectNodeContents(y);
+    const tw = range.getBoundingClientRect().width;
+    const cs = getComputedStyle(under);
+    const cw = under.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+    let px = tw > 0 ? (100 * cw * 0.98) / tw : 100;
+    for (let i = 0; i < 5; i++) {
       y.style.fontSize = `${px}px`;
+      const over = under.scrollHeight - under.clientHeight;
+      if (over <= 0 || px <= 40) break;
+      // the year's box is 0.74em tall once its margins are counted
+      px = Math.max(40, px - over / 0.74 - 1);
     }
   }
+  const onFonts = (): void => {
+    if (alive) fitYear();
+  };
 
   /* -------------------------------------------------------- paper sim */
   let COLS = 0;
@@ -962,7 +968,12 @@ export function mountPoster(
     settle();
   }
   const decode = (img: HTMLImageElement): Promise<void> => img.decode().catch(() => undefined);
-  void Promise.all([document.fonts.ready, decode(assets.logo), decode(assets.owl)]).then(() => {
+  // fonts.ready can settle before the Anybody file is even requested, so ask for it by name
+  const anybody = document.fonts.load("900 100px 'Anybody'", '2027').catch(() => undefined);
+  document.fonts.addEventListener('loadingdone', onFonts);
+  // a slow font never holds the page up: it refits when the font lands
+  const fonts = Promise.race([Promise.all([anybody, document.fonts.ready]), new Promise((r) => setTimeout(r, 2500))]);
+  void Promise.all([fonts, decode(assets.logo), decode(assets.owl)]).then(() => {
     if (!alive) return;
     measure();
     if (G) {
@@ -999,6 +1010,7 @@ export function mountPoster(
       hero.removeEventListener('pointerleave', onLeave);
       zone.removeEventListener('click', onZoneClick);
       window.removeEventListener('resize', onResize);
+      document.fonts.removeEventListener('loadingdone', onFonts);
       sound.close();
     },
   };
