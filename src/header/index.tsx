@@ -1,45 +1,14 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import ReactDOMClient from 'react-dom/client';
 import singleSpaReact from 'single-spa-react';
 // Applications are closed. Uncomment with the banner below when they reopen.
 // import { APPLY_URL } from '../apply-link';
 import { MobileMenu } from './mobile-menu';
-import { NAV_LINKS } from './nav-links';
+import { joinList, NAV_LINKS } from './nav-links';
 import './header.css';
-
-/*
- * True once anything has scrolled beneath the sticky bar. The bar only takes
- * on a material and a divider when there is content under it to separate.
- */
-function useScrolledUnder(threshold = 4): boolean {
-  const [scrolled, setScrolled] = useState(false);
-
-  useEffect(() => {
-    let queued = false;
-
-    const read = (): void => {
-      queued = false;
-      setScrolled(window.scrollY > threshold);
-    };
-    const onScroll = (): void => {
-      if (queued) return;
-      queued = true;
-      requestAnimationFrame(read);
-    };
-
-    read();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => {
-      window.removeEventListener('scroll', onScroll);
-    };
-  }, [threshold]);
-
-  return scrolled;
-}
 
 function Header(): React.JSX.Element {
   const [menuOpen, setMenuOpen] = useState(false);
-  const scrolled = useScrolledUnder();
 
   return (
     <>
@@ -65,7 +34,7 @@ function Header(): React.JSX.Element {
       </div>
       */}
 
-      <header className={`chrome w-full${scrolled ? ' chrome--lifted' : ''}`}>
+      <header className="chrome w-full">
         <div className="shell flex h-[var(--nav-h)] items-center gap-8">
           <a aria-label="HooHacks home" className="group flex items-center" href="/">
             <img
@@ -91,8 +60,8 @@ function Header(): React.JSX.Element {
                 {link.label}
               </a>
             ))}
-            <a className="btn btn-primary h-9 px-4 text-sm" href="#notify">
-              Get notified
+            <a className="btn btn-primary h-9 px-4 text-sm" href="#join-the-list" onClick={joinList}>
+              Join the list
             </a>
           </nav>
 

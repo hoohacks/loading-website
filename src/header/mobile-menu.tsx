@@ -2,7 +2,7 @@ import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { useEffect, useRef } from 'react';
 // Applications are closed. Uncomment with the Apply row below when they reopen.
 // import { APPLY_URL } from '../apply-link';
-import { NAV_LINKS } from './nav-links';
+import { joinList, NAV_LINKS } from './nav-links';
 
 /*
  * The sheet grows out of the button that opened it and collapses back into
@@ -140,11 +140,14 @@ export function MobileMenu({
             ))}
             <motion.a
               className="btn btn-primary mt-8"
-              href="#notify"
-              onClick={onClose}
+              href="#join-the-list"
+              onClick={(event) => {
+                onClose();
+                joinList(event);
+              }}
               {...row(NAV_LINKS.length)}
             >
-              Get notified
+              Join the list
             </motion.a>
             {/* Uncomment when team applications reopen.
             <motion.a
