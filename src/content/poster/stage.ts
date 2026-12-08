@@ -125,9 +125,8 @@ export function mountPoster(
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const gl = cloth.getContext('webgl', { antialias: true, premultipliedAlpha: false });
   const fx = els.fx.getContext('2d');
-  const wallG = els.wall.getContext('2d');
   const shadowG = els.shadow.getContext('2d');
-  const wall = wallG ? new LedWaves(wallG) : null;
+  const wall = new LedWaves(els.wall);
   const sound = new PaperSound();
 
   under.style.backgroundImage = grainURL(1400, 7);
@@ -185,8 +184,8 @@ export function mountPoster(
       right: `${Math.round(W - box.x - box.w + f * 0.55)}px`,
       top: `${Math.round(box.y + f + 22)}px`,
     });
-    wall?.resize(W, H, dpr, mobile);
-    if (reduce || !wall) wall?.frame(4000, null);
+    wall.resize(W, H, dpr, mobile);
+    if (reduce) wall.frame(4000, null);
   }
 
   // the big 2027 under the poster starts too big, then shrinks until it fits the width and the height the copy leaves
@@ -875,6 +874,11 @@ export function mountPoster(
   }
 
   let raf = 0;
+  let onScreen = true;
+  const seen = new IntersectionObserver(([entry]) => {
+    onScreen = entry.isIntersecting;
+  });
+  seen.observe(hero);
   let frameN = 0;
   let lastBuzz = 0;
   let reorder = false;
@@ -882,7 +886,13 @@ export function mountPoster(
   let acc60 = 0;
   let lastT = 0;
   function loop(t: number): void {
-    if (W && !reduce) wall?.frame(t, pointerOn() ? air : null);
+    // nothing runs while the hero is scrolled out of view
+    if (!onScreen) {
+      lastT = 0;
+      raf = requestAnimationFrame(loop);
+      return;
+    }
+    if (W && !reduce) wall.frame(t, pointerOn() ? air : null);
     if (pts) {
       breaks.length = 0;
       peels = 0;
@@ -897,7 +907,7 @@ export function mountPoster(
       const nb = breaks.length / 2;
       if (nb) {
         glitch = Math.min(1, glitch + nb * 0.06);
-        wall?.hit(breaks[0], breaks[1]);
+        wall.hit(breaks[0], breaks[1]);
         for (let k = 0; k < breaks.length && k < 16; k += 2)
           spawnBits(breaks[k], breaks[k + 1], Math.random() < 0.5 ? 2 : 1);
         if (frameN % 2 === 0)
@@ -978,6 +988,7 @@ export function mountPoster(
     destroy: () => {
       alive = false;
       cancelAnimationFrame(raf);
+      seen.disconnect();
       window.clearTimeout(resizeTimer);
       hero.removeEventListener('pointerdown', onDown);
       hero.removeEventListener('pointermove', onMove);

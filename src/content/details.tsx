@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { grainURL } from './poster/art';
+import { blockTileURL, grainURL } from './poster/art';
 import './details.css';
 
 const BASICS = [
@@ -31,12 +31,13 @@ const QUESTIONS: { q: string; a: React.ReactNode }[] = [
   },
 ];
 
-/** Below the poster: the same wall, with the details pasted up on two sheets of paper. */
+/** Below the poster: a cinder block wall, with the details pasted up on two sheets of paper. */
 export function Details(): React.JSX.Element {
   const ref = useRef<HTMLElement>(null);
 
   useEffect(() => {
     ref.current?.style.setProperty('--dt-grain', grainURL(1400, 7));
+    ref.current?.style.setProperty('--dt-wall', blockTileURL());
   }, []);
 
   return (

@@ -196,3 +196,32 @@ export function posterArt(
   lift(0, 0, m * 0.08);
   return c;
 }
+
+/** A tile of cinder blocks for the wall below the poster, darkened so the paper sheets stand out. */
+export function blockTileURL(): string {
+  const w = 300;
+  const h = 150;
+  const bw = 150;
+  const bh = 75;
+  const c = document.createElement('canvas');
+  c.width = w;
+  c.height = h;
+  const g = c.getContext('2d');
+  if (!g) return 'none';
+  const r = rng(9);
+  g.fillStyle = '#07040f';
+  g.fillRect(0, 0, w, h);
+  for (let row = 0, y = -bh * 0.4; y < h; row++, y += bh) {
+    for (let x = ((row % 2) * -bw) / 2 - bw * 0.3; x < w; x += bw) {
+      g.fillStyle = `hsl(262, 30%, ${8.5 + r() * 2.6}%)`;
+      g.fillRect(x + 2, y + 2, bw - 4, bh - 4);
+      for (let k = 0; k < (bw * bh) / 70; k++) {
+        g.fillStyle = r() < 0.5 ? 'rgba(255,255,255,0.045)' : 'rgba(0,0,0,0.25)';
+        g.fillRect(x + 2 + r() * (bw - 4), y + 2 + r() * (bh - 4), 1.3, 1.3);
+      }
+    }
+  }
+  g.fillStyle = 'rgba(16,8,34,0.45)';
+  g.fillRect(0, 0, w, h);
+  return `url(${c.toDataURL()})`;
+}

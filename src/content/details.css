@@ -1,9 +1,7 @@
-/* The wall below the poster: the LED board's unlit dots, with the details pasted up on paper. */
+/* The wall below the poster: cinder blocks, with the details pasted up on paper. */
 .dt-band {
   padding: clamp(56px, 8vw, 112px) max(5vw, 16px);
-  background-color: #100822;
-  background-image: radial-gradient(circle, #1a1033 1.4px, transparent 1.6px);
-  background-size: 7px 7px;
+  background: #100822 var(--dt-wall, none);
 }
 .dt-wrap {
   max-width: 1120px;

@@ -1,5 +1,5 @@
+/* The bar sits over the top of the hero and scrolls away with the page. */
 [id='single-spa-application:header'] {
-  position: sticky;
-  top: 0;
+  position: relative;
   z-index: 40;
 }
