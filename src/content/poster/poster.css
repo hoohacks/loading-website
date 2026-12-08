@@ -65,6 +65,12 @@
   background-color: var(--ph-paper);
   color: var(--ph-ink);
 }
+/* grid items default to min-width: auto, which lets the big 2027 stretch its column instead of shrinking to fit */
+.ph-under *,
+.ph-under *::before,
+.ph-under *::after {
+  min-width: 0;
+}
 .ph-year {
   margin: -0.12em 0 -0.16em;
   font-family: 'Anybody', sans-serif;

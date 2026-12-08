@@ -194,7 +194,9 @@ export function mountPoster(
     let px = under.clientHeight;
     y.style.fontSize = `${px}px`;
     while (
-      (under.scrollHeight > under.clientHeight + 1 || y.scrollWidth > y.clientWidth + 1) &&
+      (under.scrollHeight > under.clientHeight + 1 ||
+        under.scrollWidth > under.clientWidth + 1 ||
+        y.scrollWidth > y.clientWidth + 1) &&
       px > 40
     ) {
       px *= 0.97;
