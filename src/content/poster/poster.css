@@ -285,8 +285,10 @@
   opacity: 0;
 }
 .ph-mute {
+  /* pinned to the corner, the same distance from the right and bottom edges */
   position: absolute;
-  right: max(4vw, 16px);
+  right: 16px;
+  bottom: 16px;
   min-height: 40px;
   padding: 8px 14px;
   border: 1px solid #3a2a63;
@@ -309,14 +311,16 @@
     border-color: #b4a7d6;
   }
 }
-@media (max-width: 520px) {
-  /* the hint takes the middle; the mute button moves to the left edge so they never meet */
-  .ph-foot {
-    justify-content: flex-end;
-  }
+@media (min-width: 600px) {
   .ph-mute {
-    right: auto;
-    left: 16px;
+    right: 20px;
+    bottom: 20px;
+  }
+}
+@media (max-width: 520px) {
+  /* the hint moves to the left so it never runs into the mute button in the corner */
+  .ph-foot {
+    justify-content: flex-start;
   }
   .ph-hint {
     font-size: 13.5px;
