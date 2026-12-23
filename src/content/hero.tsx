@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { JOIN_EVENT } from '../header/nav-links';
+import { JOIN_EVENT, REGISTER_URL } from '../header/nav-links';
 import { MAILCHIMP_ACTION, MAILCHIMP_AUDIENCE, MAILCHIMP_SINK } from './mailchimp';
 import { mountPoster, type PosterHandle } from './poster/stage';
 import './poster/poster.css';
@@ -12,13 +12,28 @@ type SubmitState =
   | { status: 'done'; email: string }
   | { status: 'failed' };
 
+function RegisterCta({
+  registerRef,
+}: {
+  registerRef: React.RefObject<HTMLAnchorElement | null>;
+}): React.JSX.Element {
+  return (
+    <div className="ph-register-block">
+      <p className="ph-form-title">Registration open now!</p>
+      <a className="ph-register" href={REGISTER_URL} ref={registerRef}>
+        Register
+      </a>
+    </div>
+  );
+}
+
 /*
  * The form posts to Mailchimp for real, into a hidden iframe so the reader
  * stays on the page. The iframe is cross-origin, so its load event says the
  * post finished, not what Mailchimp made of it; the confirmation says the
  * address was sent rather than claiming a subscription.
  */
-function Signup({ emailRef }: { emailRef: React.RefObject<HTMLInputElement | null> }): React.JSX.Element {
+function Signup(): React.JSX.Element {
   const [state, setState] = useState<SubmitState>({ status: 'idle' });
   const submitted = useRef<string | null>(null);
   const sinkRef = useRef<HTMLIFrameElement>(null);
@@ -69,7 +84,7 @@ function Signup({ emailRef }: { emailRef: React.RefObject<HTMLInputElement | nul
       <iframe aria-hidden className="hidden" name={MAILCHIMP_SINK} ref={sinkRef} title="" />
       <input name="u" type="hidden" value={MAILCHIMP_AUDIENCE.u} />
       <input name="id" type="hidden" value={MAILCHIMP_AUDIENCE.id} />
-      <label htmlFor="join">Hear the theme and registration news first</label>
+      <label htmlFor="join">Hear the theme news first</label>
       <div className="ph-field">
         <input
           autoComplete="email"
@@ -78,7 +93,6 @@ function Signup({ emailRef }: { emailRef: React.RefObject<HTMLInputElement | nul
           inputMode="email"
           name="EMAIL"
           placeholder="you@example.com"
-          ref={emailRef}
           required
           type="email"
         />
@@ -88,7 +102,7 @@ function Signup({ emailRef }: { emailRef: React.RefObject<HTMLInputElement | nul
       </div>
       <p aria-live="polite" className={`ph-msg${state.status === 'failed' ? ' is-error' : ''}`}>
         {state.status === 'done'
-          ? `Sent. We’ll email ${state.email} when the theme is announced and registration opens.`
+          ? `Sent. We’ll email ${state.email} when the theme is announced.`
           : state.status === 'failed'
             ? 'That did not go through. Try again, or email team@hoohacks.io.'
             : ''}
@@ -109,7 +123,7 @@ export function Hero(): React.JSX.Element {
     zone: useRef<HTMLDivElement>(null),
     bubble: useRef<HTMLParagraphElement>(null),
     hint: useRef<HTMLParagraphElement>(null),
-    email: useRef<HTMLInputElement>(null),
+    register: useRef<HTMLAnchorElement>(null),
   };
   const poster = useRef<PosterHandle | null>(null);
   const [muted, setMuted] = useState(false);
@@ -161,7 +175,10 @@ export function Hero(): React.JSX.Element {
               </div>
             </div>
           </div>
-          <Signup emailRef={refs.email} />
+          <div>
+            <RegisterCta registerRef={refs.register} />
+            <Signup />
+          </div>
         </div>
       </section>
 
