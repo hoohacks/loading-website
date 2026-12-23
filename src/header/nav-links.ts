@@ -15,7 +15,13 @@ export const JOIN_EVENT = 'hoohacks:join';
 let hasRevealedPoster = false;
 
 export function handleRegisterClick(event: { preventDefault: () => void }): void {
-  if (hasRevealedPoster || !document.getElementById('join-the-list')) return;
+  if (
+    hasRevealedPoster ||
+    !document.getElementById('join-the-list') ||
+    !document.querySelector('.ph-hero.is-live')
+  ) {
+    return;
+  }
   event.preventDefault();
   hasRevealedPoster = true;
   window.dispatchEvent(new Event(JOIN_EVENT));
