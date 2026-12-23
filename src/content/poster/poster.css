@@ -194,6 +194,43 @@
 }
 
 /* ---- sign-up ---------------------------------------------------------- */
+.ph-register-block {
+  margin-bottom: 24px;
+}
+.ph-form-title {
+  margin-bottom: 10px;
+  font-weight: 600;
+}
+.ph-register {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px 24px;
+  border: 2px solid var(--ph-ink);
+  background: var(--ph-ink);
+  color: var(--ph-paper);
+  font-weight: 600;
+  font-size: 17px;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    transform 160ms var(--ph-ease-out),
+    background-color 200ms ease,
+    border-color 200ms ease;
+}
+.ph-register:focus-visible {
+  outline: 2px solid var(--ph-volt);
+  outline-offset: 3px;
+}
+.ph-register:active {
+  transform: scale(0.97);
+}
+@media (hover: hover) and (pointer: fine) {
+  .ph-register:hover {
+    background: var(--ph-volt);
+    border-color: var(--ph-volt);
+  }
+}
 .ph-form label {
   display: block;
   margin-bottom: 6px;

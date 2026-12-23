@@ -4,7 +4,7 @@ import singleSpaReact from 'single-spa-react';
 // Applications are closed. Uncomment with the banner below when they reopen.
 // import { APPLY_URL } from '../apply-link';
 import { MobileMenu } from './mobile-menu';
-import { joinList, NAV_LINKS } from './nav-links';
+import { handleRegisterClick, NAV_LINKS, REGISTER_URL } from './nav-links';
 import './header.css';
 
 function Header(): React.JSX.Element {
@@ -60,8 +60,8 @@ function Header(): React.JSX.Element {
                 {link.label}
               </a>
             ))}
-            <a className="btn btn-primary h-9 px-4 text-sm" href="#join-the-list" onClick={joinList}>
-              Join the list
+            <a className="btn btn-primary h-9 px-4 text-sm" href={REGISTER_URL} onClick={handleRegisterClick}>
+              Register
             </a>
           </nav>
 

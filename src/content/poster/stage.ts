@@ -23,7 +23,7 @@ export interface PosterElements {
   zone: HTMLElement;
   bubble: HTMLElement;
   hint: HTMLElement;
-  email: HTMLInputElement;
+  register: HTMLElement;
 }
 
 export interface PosterHandle {
@@ -845,7 +845,7 @@ export function mountPoster(
     }
   }
 
-  /** Lets go of all the paste at once, so the whole poster drops, then puts the cursor in the email field. */
+  /** Lets go of all the paste at once, so the whole poster drops, then focuses the Register button. */
   function drop(): void {
     window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
     sound.wake();
@@ -864,7 +864,7 @@ export function mountPoster(
       gl?.clear(gl.COLOR_BUFFER_BIT);
       settle();
     }
-    window.setTimeout(() => els.email.focus({ preventScroll: true }), reduce ? 0 : 650);
+    window.setTimeout(() => els.register.focus({ preventScroll: true }), reduce ? 0 : 650);
   }
 
   /* -------------------------------------------------------------- loop */
